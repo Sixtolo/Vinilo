@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vinilo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vinilo">
+<meta name="theme-color" content="#12101a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12101a;--bg2:#1c1926;--bg3:#2a2637;--ink:#f4f1f8;--mute:#a49db3;--acc:#ff4d5e;--acc2:#ffd7dc;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg3);border:0;border-radius:12px;padding:12px 14px;width:100%}
+textarea{min-height:120px;font-size:13px}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+h1{font-size:34px;line-height:1.05;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:26px 0 10px;font-weight:700}
+main{padding:calc(var(--st) + 20px) 16px calc(var(--sb) + 170px);max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.mute{color:var(--mute)}.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700}
+.btn.ghost{background:var(--bg3);color:var(--ink)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.hero{background:linear-gradient(160deg,#3a1630,#12101a 70%);margin:calc(-20px - var(--st)) -16px 0;padding:calc(var(--st) + 28px) 16px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--bg2);border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.card .art{aspect-ratio:1;border-radius:10px;background:var(--bg3) center/cover;display:grid;place-items:center;color:var(--acc)}
+.card .art svg{width:44px;height:44px}
+.card b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song{display:flex;align-items:center;gap:12px;padding:6px 0;min-height:60px}
+.song .tap{display:flex;align-items:center;gap:12px;flex:1;text-align:left}
+.song img{width:56px;height:42px;object-fit:cover;border-radius:6px;background:var(--bg3);flex:none}
+.song .t{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .a{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song.cur .t{color:var(--acc)}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none;color:var(--mute)}
+.ib.on{color:var(--acc)}
+.empty{background:var(--bg2);border-radius:16px;padding:20px;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:rgba(18,16,26,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:6px 0 calc(var(--sb) + 6px);z-index:20;border-top:1px solid #ffffff10}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);min-width:80px;min-height:48px;justify-content:center}
+nav button.on{color:var(--ink)}
+/* Reproductor */
+#np{position:fixed;z-index:30;left:8px;right:8px;bottom:calc(var(--sb) + 68px);background:var(--bg3);border-radius:14px;display:none;overflow:hidden;box-shadow:0 8px 30px #0008}
+#np.has{display:block}
+#np .bar{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 6px}
+#vid{position:relative;width:112px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;flex:none}
+#vid iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+#np .info{flex:1;text-align:left}
+#np .info .t{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#np .info .a{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#np .full{display:none}
+#art{position:absolute;inset:0;display:none;background:#12101a url("icon-512.png") center/contain no-repeat}
+#np.local #art{display:block}
+.lyhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#lyr{max-height:300px;overflow-y:auto;background:#ffffff0d;border-radius:14px;padding:14px 16px;position:relative}
+#lyr p{margin:0;padding:5px 0;font-size:20px;font-weight:700;line-height:1.3;color:#ffffff55;cursor:pointer;transition:color .2s}
+#lyr p.on{color:var(--ink)}
+#lyr p.mute{font-size:15px;font-weight:400;color:var(--mute);cursor:default}
+#lyr p.pl{font-size:17px;font-weight:500;color:var(--ink);padding:2px 0;cursor:default}
+#mprog{height:3px;background:#ffffff18}#mprog i{display:block;height:100%;width:0;background:var(--acc)}
+#np.open{inset:0;border-radius:0;background:linear-gradient(180deg,#3a1630,var(--bg) 55%);overflow-y:auto;padding:calc(var(--st) + 8px) 18px calc(var(--sb) + 24px)}
+#np.open .bar{flex-direction:column;align-items:stretch;padding:0;gap:16px;max-width:640px;margin:0 auto}
+#np.open #vid{width:100%;border-radius:14px}
+#np.open .mini,#np.open #mprog{display:none}
+#np.open .full{display:block}
+#np.open .top.full{display:flex}
+#np.open .info .t{font-size:22px;font-weight:700;white-space:normal}
+#np.open .info .a{font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto 8px}
+.seek{width:100%;accent-color:var(--acc);padding:0;background:none;height:28px}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.ctl .big{width:72px;height:72px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.ctl .big svg{width:36px;height:36px}
+.ctl .ib svg{width:30px;height:30px}
+.ctl .ib{color:var(--ink)}.ctl .ib.dim{color:var(--mute)}.ctl .ib.on{color:var(--acc)}
+.rep1{position:relative}.rep1::after{content:"1";position:absolute;font-size:10px;font-weight:800;top:9px;right:9px}
+/* Hoja de acciones */
+#sh{position:fixed;inset:0;z-index:50;background:#0009;display:none;align-items:flex-end;justify-content:center}
+#sh.on{display:flex}
+#sh .box{background:var(--bg2);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(var(--sb) + 16px);max-height:80vh;overflow-y:auto}
+#sh .box h3{margin:0 0 10px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sh .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left;border-radius:12px;padding:0 10px}
+#sh .opt:active{background:var(--bg3)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 14px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:500;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.srch{display:flex;gap:8px}
+.srch .btn{flex:none}
+.note{background:var(--bg2);border-radius:14px;padding:14px 16px;margin:14px 0;font-size:14px;color:var(--mute)}
+.note b{color:var(--ink)}
+a{color:var(--acc2)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <h1>Tu música</h1>
+      <div class="row2">
+        <button class="btn" id="playLikes">Reproducir Me gusta</button>
+        <button class="btn ghost" id="newList">Nueva lista</button>
+        <button class="btn ghost" id="importBtn">Importar mi música</button>
+        <input type="file" id="files" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple hidden>
+      </div>
+    </div>
+    <h2>Listas</h2>
+    <div class="grid" id="lists"></div>
+    <h2>Escuchado hace poco</h2>
+    <div id="recent"></div>
+  </section>
+
+  <section class="view" id="v-search">
+    <h1>Buscar</h1>
+    <form class="srch" id="sform">
+      <input id="q" type="search" placeholder="Canción, artista o enlace de YouTube" autocomplete="off">
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+    <div id="sres"></div>
+  </section>
+
+  <section class="view" id="v-list">
+    <div class="top" style="margin:0 0 8px"><button class="ib" id="back" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+      <button class="ib" id="listMenu" aria-label="Opciones de la lista"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <h1 id="lname"></h1>
+    <p class="mute small" id="lcount"></p>
+    <div class="row2"><button class="btn" id="lplay">Reproducir</button><button class="btn ghost" id="lshuf">Aleatorio</button></div>
+    <div id="lsongs"></div>
+  </section>
+
+  <section class="view" id="v-set">
+    <h1>Ajustes</h1>
+    <h2>Búsqueda en YouTube</h2>
+    <p class="mute small">Para buscar canciones dentro de la app hace falta una clave gratuita de la API de YouTube. Sin clave puedes pegar enlaces de vídeos o de listas de YouTube en Buscar.</p>
+    <input id="key" placeholder="Clave de API (AIza...)" autocomplete="off" spellcheck="false">
+    <div class="row2"><button class="btn" id="saveKey">Guardar clave</button></div>
+    <h2>Copia de seguridad</h2>
+    <p class="mute small">Tus listas se guardan solo en este iPhone. Copia este texto para guardarlo o pásalo a otro dispositivo.</p>
+    <textarea id="bk" spellcheck="false"></textarea>
+    <div class="row2"><button class="btn ghost" id="copyBk">Copiar</button><button class="btn ghost" id="loadBk">Restaurar desde el texto</button></div>
+    <h2>Sobre la app</h2>
+    <p class="mute small">Las canciones de YouTube suenan con el reproductor oficial de YouTube y necesitan internet. En iPhone se paran si bloqueas la pantalla o sales de la app.</p>
+    <p class="mute small">La música que importas con «Importar mi música» se guarda en este iPhone: suena sin internet, con la pantalla bloqueada y con los controles de la pantalla de bloqueo. Consejo: nombra los archivos «Artista - Canción.mp3» y la app rellenará título y artista.</p>
+    <p class="mute small">Letras: <a href="https://lrclib.net">LRCLIB</a>. Las que abras quedan guardadas para verlas sin conexión.</p>
+  </section>
+</main>
+
+<div id="np">
+  <div class="top full"><button class="ib" id="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><span class="small mute">Reproduciendo</span><button class="ib" id="npMenu" aria-label="Más"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+  <div class="bar">
+    <div id="vid"><div id="yt"></div><div id="art"></div></div><audio id="au" preload="auto" playsinline></audio>
+    <button class="info" id="openNp"><span class="t" id="npT">—</span><span class="a" id="npA"></span></button>
+    <button class="ib mini" id="mlike" aria-label="Me gusta"></button>
+    <button class="ib mini" id="mplay" aria-label="Reproducir o pausar" style="color:var(--ink)"></button>
+    <button class="ib mini" id="mnext" aria-label="Siguiente" style="color:var(--ink)"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12v12h2V6z"/></svg></button>
+    <div class="full">
+      <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición">
+      <div class="times"><span id="tc">0:00</span><span id="td">0:00</span></div>
+      <div class="ctl">
+        <button class="ib dim" id="shuf" aria-label="Aleatorio"><svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 17.9 7.5l2.1 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2.1H20v-5.5l-2 2z"/></svg></button>
+        <button class="ib" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+        <button class="big" id="play" aria-label="Reproducir o pausar"></button>
+        <button class="ib" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12v12h2V6z"/></svg></button>
+        <button class="ib dim" id="rep" aria-label="Repetir"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+      </div>
+      <div class="row2"><button class="btn ghost" id="flike">Me gusta</button><button class="btn ghost" id="fadd">Añadir a lista</button></div>
+      <div class="lyhead"><h2>Letra</h2><button class="small mute" id="lyrFix">¿No es esta? Buscar otra</button></div>
+      <div id="lyr"></div>
+      <p class="small mute" id="lyrSrc"></p>
+      <h2>A continuación</h2>
+      <div id="queue"></div>
+    </div>
+  </div>
+  <div id="mprog"><i></i></div>
+</div>
+
+<nav>
+  <button class="on" data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>Inicio</button>
+  <button data-v="search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Buscar</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Ajustes</button>
+</nav>
+
+<div id="sh"><div class="box" id="shbox"></div></div>
+<div id="toast"></div>
+<div id="tmpwrap" style="position:fixed;left:-9999px;top:0;width:200px;height:200px"><div id="tmp"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I = {
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg>',
+  heartO:'<svg viewBox="0 0 24 24"><path d="M16.5 3A6 6 0 0 0 12 5.1 6 6 0 0 0 7.5 3C4.4 3 2 5.4 2 8.5c0 3.8 3.4 6.9 8.6 11.5l1.4 1.3 1.4-1.3c5.2-4.6 8.6-7.7 8.6-11.5C22 5.4 19.6 3 16.5 3zm-4.4 15.6-.1.1-.1-.1C7.1 14.2 4 11.4 4 8.5 4 6.5 5.5 5 7.5 5c1.5 0 3 1 3.6 2.4h1.9C13.5 6 15 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.9-3.1 5.7-7.9 10.1z"/></svg>',
+  more:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-8v8.2A3 3 0 1 0 19 17V8h3V6z"/></svg>'
+};
+
+// ---------- Datos ----------
+const KEY = 'vinilo';
+const blank = () => ({songs:{}, lists:[{id:'likes', name:'Me gusta', ids:[]}], recent:[], key:'', queue:[], qi:-1, shuffle:false, repeat:'off'});
+let S = blank();
+try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.lists) S = Object.assign(blank(), d); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const likes = () => S.lists.find(l => l.id === 'likes');
+const isLiked = id => likes().ids.includes(id);
+const song = id => S.songs[id] || {title:'Cargando…', author:''};
+const isLocal = id => String(id).startsWith('f:');
+const NOTE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#ff4d5e"/><stop offset="1" stop-color="#7a2b8f"/></linearGradient></defs><rect width="64" height="48" fill="url(#g)"/><path d="M28 12v17.2a6 6 0 1 0 4 5.8V18h8v-6z" fill="#fff"/></svg>');
+const thumb = id => isLocal(id) ? NOTE : `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const filesList = () => ({id: 'files', name: 'En este iPhone', ids: localIds(), virtual: 1});
+const allLists = () => localIds().length ? [S.lists[0], filesList(), ...S.lists.slice(1)] : S.lists;
+
+function addSong(id, title, author) {
+  const s = S.songs[id] || {};
+  S.songs[id] = {title: title || s.title || '', author: author || s.author || ''};
+  if (!S.songs[id].title) fetchMeta(id);
+}
+async function fetchMeta(id) {
+  if (isLocal(id)) return;
+  const url = encodeURIComponent('https://www.youtube.com/watch?v=' + id);
+  for (const u of [`https://www.youtube.com/oembed?format=json&url=${url}`, `https://noembed.com/embed?url=${url}`]) {
+    try {
+      const r = await fetch(u); if (!r.ok) continue;
+      const j = await r.json(); if (!j.title) continue;
+      S.songs[id] = {title: j.title, author: j.author_name || ''}; save(); renderAll(); return;
+    } catch (e) {}
+  }
+}
+
+// ---------- Utilidades ----------
+let tt;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const uid = () => Math.random().toString(36).slice(2, 9);
+function parseYT(str) {
+  str = str.trim();
+  if (/^[\w-]{11}$/.test(str)) return {v: str};
+  let u; try { u = new URL(str); } catch (e) { return null; }
+  if (!/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(u.hostname)) return null;
+  const list = u.searchParams.get('list');
+  let v = u.searchParams.get('v');
+  if (!v && u.hostname.endsWith('youtu.be')) v = u.pathname.slice(1, 12);
+  const m = u.pathname.match(/\/(shorts|embed|live)\/([\w-]{11})/); if (!v && m) v = m[2];
+  return (v || list) ? {v, list} : null;
+}
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- Hoja de acciones ----------
+let shFns = [];
+function sheet(title, items, extra = '') {
+  shFns = items.map(i => i.fn);
+  $('shbox').innerHTML = `<h3>${esc(title)}</h3>${extra}` + items.map((it, i) => `<button class="opt" data-i="${i}">${it.icon || ''}<span>${esc(it.label)}</span></button>`).join('');
+  $('sh').classList.add('on');
+}
+const closeSheet = () => $('sh').classList.remove('on');
+$('sh').addEventListener('click', e => {
+  if (e.target === $('sh')) return closeSheet();
+  const b = e.target.closest('.opt'); if (!b) return;
+  const fn = shFns[+b.dataset.i]; closeSheet(); fn && fn();
+});
+function ask(title, ph, cb, val = '') {
+  $('shbox').innerHTML = `<h3>${esc(title)}</h3><form id="askf"><input id="askv" placeholder="${esc(ph)}" value="${esc(val)}" autocomplete="off"><div class="row2"><button class="btn" type="submit">Aceptar</button><button class="btn ghost" type="button" id="askc">Cancelar</button></div></form>`;
+  $('sh').classList.add('on');
+  setTimeout(() => $('askv').focus(), 50);
+  $('askc').onclick = closeSheet;
+  $('askf').onsubmit = e => { e.preventDefault(); const v = $('askv').value.trim(); closeSheet(); if (v) cb(v); };
+}
+function newList(then) {
+  ask('Nueva lista', 'Nombre de la lista', name => {
+    const l = {id: uid(), name, ids: []}; S.lists.push(l); save(); renderAll(); toast('Lista creada'); then && then(l);
+  });
+}
+function addToList(ids) {
+  ids = [].concat(ids);
+  const items = S.lists.map(l => ({label: l.name, icon: I.list, fn: () => {
+    let n = 0; ids.forEach(id => { if (!l.ids.includes(id)) { l.ids.push(id); n++; } });
+    save(); renderAll(); toast(n ? `Añadida a ${l.name}` : 'Ya estaba en la lista');
+  }}));
+  items.push({label: 'Nueva lista…', icon: '<svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>', fn: () => newList(l => { ids.forEach(id => l.ids.includes(id) || l.ids.push(id)); save(); renderAll(); })});
+  sheet('Añadir a lista', items);
+}
+function toggleLike(id) {
+  const l = likes(); const i = l.ids.indexOf(id);
+  if (i >= 0) l.ids.splice(i, 1); else l.ids.unshift(id);
+  save(); renderAll(); toast(i >= 0 ? 'Quitada de Me gusta' : 'Añadida a Me gusta');
+}
+function songMenu(id, ctx) {
+  const items = [
+    {label: 'Reproducir a continuación', fn: () => { if (S.qi < 0) return playFrom([id], 0); S.queue.splice(S.qi + 1, 0, id); save(); renderQueue(); toast('Sonará a continuación'); }},
+    {label: 'Añadir al final de la cola', fn: () => { if (S.qi < 0) return playFrom([id], 0); S.queue.push(id); save(); renderQueue(); toast('Añadida a la cola'); }},
+    {label: isLiked(id) ? 'Quitar de Me gusta' : 'Me gusta', fn: () => toggleLike(id)},
+    {label: 'Añadir a lista…', fn: () => addToList(id)}
+  ];
+  if (ctx && ctx.list) items.push({label: 'Quitar de esta lista', fn: () => { ctx.list.ids = ctx.list.ids.filter(x => x !== id); save(); renderAll(); }});
+  if (ctx && ctx.queue != null) items.push({label: 'Quitar de la cola', fn: () => { S.queue.splice(ctx.queue, 1); if (ctx.queue < S.qi) S.qi--; save(); renderQueue(); }});
+  if (isLocal(id)) {
+    items.push({label: 'Cambiar título y artista', fn: () => { const s = S.songs[id]; ask('Título', 'Título', t => { s.title = t; ask('Artista', 'Artista', a => { s.author = a; save(); renderAll(); }, s.author); }, s.title); }});
+    items.push({label: 'Borrar del iPhone', fn: () => sheet('¿Borrar el archivo del iPhone?', [{label: 'Sí, borrar', fn: () => deleteLocal(id)}, {label: 'Cancelar'}])});
+  } else items.push({label: 'Abrir en YouTube', fn: () => { location.href = 'https://www.youtube.com/watch?v=' + id; }});
+  sheet(song(id).title || 'Canción', items);
+}
+
+// ---------- Listas de canciones ----------
+const cur = () => S.queue[S.qi];
+function songRow(id, i, ctx) {
+  const s = song(id);
+  return `<div class="song ${id === cur() ? 'cur' : ''}" data-id="${esc(id)}" data-i="${i}">
+    <button class="tap" data-act="play"><img loading="lazy" alt="" src="${thumb(id)}"><span><span class="t">${esc(s.title || 'Sin título')}</span><span class="a">${esc(s.author)}</span></span></button>
+    <button class="ib ${isLiked(id) ? 'on' : ''}" data-act="like" aria-label="Me gusta">${isLiked(id) ? I.heart : I.heartO}</button>
+    <button class="ib" data-act="more" aria-label="Más opciones">${I.more}</button></div>`;
+}
+function bindSongs(el, getIds, ctxFn) {
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const row = b.closest('.song'); const id = row.dataset.id, i = +row.dataset.i;
+    if (b.dataset.act === 'play') { if (ctxFn && ctxFn().queue != null) return jump(i); playFrom(getIds(), i); }
+    if (b.dataset.act === 'like') toggleLike(id);
+    if (b.dataset.act === 'more') songMenu(id, Object.assign({}, ctxFn ? ctxFn() : {}, ctxFn && ctxFn().queue != null ? {queue: i} : {}));
+  });
+}
+
+// ---------- Vistas ----------
+let curList = null, lastView = 'home';
+function show(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === (v === 'list' ? 'home' : v)));
+  if (v !== 'list') lastView = v;
+  if (v === 'set') { $('key').value = S.key || ''; $('bk').value = JSON.stringify({songs: S.songs, lists: S.lists}); }
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { closeNp(); show(b.dataset.v); });
+
+function renderHome() {
+  $('lists').innerHTML = allLists().map(l => {
+    const first = l.ids[0];
+    const art = l.id === 'likes' ? `<div class="art" style="background:linear-gradient(135deg,#ff4d5e,#7a2b8f);color:#fff">${I.heart}</div>`
+      : l.id === 'files' ? `<div class="art" style="background:linear-gradient(135deg,#2b5f8f,#12101a);color:#fff"><svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg></div>`
+      : first ? `<div class="art" style="background-image:url('${thumb(first)}')"></div>` : `<div class="art">${I.list}</div>`;
+    return `<button class="card" data-l="${esc(l.id)}">${art}<b>${esc(l.name)}</b><span class="small mute">${l.ids.length} canciones</span></button>`;
+  }).join('');
+  $('recent').innerHTML = S.recent.length ? S.recent.slice(0, 15).map((id, i) => songRow(id, i)).join('')
+    : `<div class="empty">Aún no has escuchado nada. Ve a <b>Buscar</b> y busca una canción o pega un enlace de YouTube.</div>`;
+}
+$('lists').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openList(c.dataset.l); });
+bindSongs($('recent'), () => S.recent.slice(0, 15));
+
+function openList(id) { curList = allLists().find(l => l.id === id); if (!curList) return; renderList(); show('list'); }
+function renderList() {
+  if (!curList) return;
+  if (curList.virtual) curList = filesList();
+  $('lname').textContent = curList.name;
+  $('lcount').textContent = curList.ids.length + ' canciones';
+  $('lsongs').innerHTML = curList.ids.length ? curList.ids.map((id, i) => songRow(id, i)).join('')
+    : `<div class="empty">Esta lista está vacía. Añade canciones desde Buscar con el botón de opciones.</div>`;
+}
+bindSongs($('lsongs'), () => curList.ids, () => ({list: curList.id === 'likes' || curList.virtual ? null : curList}));
+$('back').onclick = () => show(lastView);
+$('lplay').onclick = () => curList.ids.length && (S.shuffle = false, playFrom(curList.ids, 0));
+$('lshuf').onclick = () => { if (!curList.ids.length) return; S.shuffle = true; playFrom(curList.ids, Math.floor(Math.random() * curList.ids.length)); };
+$('listMenu').onclick = () => {
+  const l = curList; const items = [{label: 'Añadir todo a la cola', fn: () => { if (S.qi < 0) return playFrom(l.ids, 0); S.queue.push(...l.ids); save(); renderQueue(); toast('Añadidas a la cola'); }}];
+  if (l.virtual) items.push({label: 'Importar más canciones', fn: () => $('files').click()});
+  if (l.id !== 'likes' && !l.virtual) {
+    items.push({label: 'Cambiar nombre', fn: () => ask('Cambiar nombre', 'Nombre', n => { l.name = n; save(); renderAll(); }, l.name)});
+    items.push({label: 'Borrar lista', fn: () => sheet(`¿Borrar «${l.name}»?`, [{label: 'Sí, borrar', fn: () => { S.lists = S.lists.filter(x => x !== l); save(); renderAll(); show('home'); }}, {label: 'Cancelar'}])});
+  }
+  sheet(l.name, items);
+};
+$('playLikes').onclick = () => likes().ids.length ? playFrom(likes().ids, 0) : toast('Aún no tienes canciones en Me gusta');
+$('newList').onclick = () => newList();
+
+// ---------- Búsqueda ----------
+let results = [];
+function renderResults(note = '') {
+  $('sres').innerHTML = note + (results.length ? `<div class="row2"><button class="btn ghost" id="addAll">Añadir todo a una lista</button></div>` + results.map((id, i) => songRow(id, i)).join('') : '');
+  const a = $('addAll'); if (a) a.onclick = () => addToList(results);
+}
+bindSongs($('sres'), () => results);
+function noKeyNote() {
+  return `<div class="note"><b>Sin clave de búsqueda.</b> Puedes pegar aquí el enlace de un vídeo o de una lista de YouTube (en la app de YouTube: Compartir, Copiar enlace). Para buscar por nombre, añade una clave gratuita en <a href="#" id="goSet">Ajustes</a>.</div>`;
+}
+$('sres').addEventListener('click', e => { if (e.target.id === 'goSet') { e.preventDefault(); show('set'); } });
+renderResults(S.key ? '' : noKeyNote());
+
+$('sform').onsubmit = async e => {
+  e.preventDefault(); $('q').blur();
+  const q = $('q').value.trim(); if (!q) return;
+  const p = parseYT(q);
+  if (p && p.list) return importPlaylist(p.list, p.v);
+  if (p && p.v) { addSong(p.v); results = [p.v]; save(); renderResults(); return; }
+  if (!S.key) { results = []; return renderResults(noKeyNote()); }
+  $('sres').innerHTML = '<p class="mute">Buscando…</p>';
+  try {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=25&q=${encodeURIComponent(q)}&key=${encodeURIComponent(S.key)}`);
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    results = j.items.map(it => { const id = it.id.videoId; addSong(id, decode(it.snippet.title), decode(it.snippet.channelTitle)); return id; });
+    save(); renderResults(results.length ? '' : '<p class="mute">Sin resultados.</p>');
+  } catch (err) {
+    results = []; renderResults(`<div class="note"><b>No se pudo buscar.</b> ${esc(err.message)}. Revisa la clave en Ajustes.</div>`);
+  }
+};
+const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+
+async function importPlaylist(list, firstV) {
+  $('sres').innerHTML = '<p class="mute">Cargando la lista de YouTube…</p>';
+  let ids = [], name = 'Lista de YouTube';
+  try {
+    if (S.key) {
+      let page = '';
+      do {
+        const r = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(list)}&key=${encodeURIComponent(S.key)}${page ? '&pageToken=' + page : ''}`);
+        const j = await r.json(); if (j.error) throw new Error(j.error.message);
+        j.items.forEach(it => { const id = it.snippet.resourceId.videoId; if (it.snippet.title === 'Deleted video' || it.snippet.title === 'Private video') return; addSong(id, decode(it.snippet.title), decode(it.snippet.videoOwnerChannelTitle || '')); ids.push(id); });
+        page = j.nextPageToken;
+      } while (page && ids.length < 500);
+      try { const r = await fetch(`https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=${encodeURIComponent(list)}&key=${encodeURIComponent(S.key)}`); const j = await r.json(); if (j.items && j.items[0]) name = decode(j.items[0].snippet.title); } catch (e) {}
+    } else {
+      ids = await playlistViaPlayer(list);
+      ids.forEach(id => addSong(id));
+    }
+  } catch (err) { ids = []; }
+  if (!ids.length) { results = firstV ? [firstV] : []; if (firstV) addSong(firstV); return renderResults('<div class="note"><b>No pude leer esa lista.</b> Puede que sea privada o una mezcla automática de YouTube.</div>'); }
+  results = ids; save();
+  renderResults(`<div class="note"><b>${ids.length} canciones encontradas.</b> <a href="#" id="saveImp">Guardar como lista nueva</a></div>`);
+  $('saveImp').onclick = e => { e.preventDefault(); ask('Guardar lista', 'Nombre', n => { S.lists.push({id: uid(), name: n, ids: ids.slice()}); save(); renderAll(); toast('Lista guardada'); }, name); };
+}
+function playlistViaPlayer(list) {
+  return new Promise((res, rej) => {
+    ytReady.then(() => {
+      let done = false;
+      const p = new YT.Player('tmp', {width: 200, height: 200, playerVars: {listType: 'playlist', list},
+        events: {onReady: () => { let n = 0; const iv = setInterval(() => {
+          const a = p.getPlaylist && p.getPlaylist();
+          if ((a && a.length) || ++n > 30) { clearInterval(iv); done = true; const out = a || []; p.destroy(); $('tmpwrap').innerHTML = '<div id="tmp"></div>'; res(out); }
+        }, 300); }, onError: () => { if (!done) { p.destroy(); $('tmpwrap').innerHTML = '<div id="tmp"></div>'; rej(); } }}});
+    });
+  });
+}
+
+// ---------- Ajustes ----------
+$('saveKey').onclick = () => { S.key = $('key').value.trim(); save(); toast(S.key ? 'Clave guardada' : 'Clave borrada'); if (!results.length) renderResults(S.key ? '' : noKeyNote()); };
+$('copyBk').onclick = async () => { try { await navigator.clipboard.writeText($('bk').value); toast('Copiado'); } catch (e) { $('bk').select(); toast('Selecciona y copia el texto'); } };
+$('loadBk').onclick = () => {
+  try { const d = JSON.parse($('bk').value); if (!d.lists) throw 0; S.songs = Object.assign(S.songs, d.songs || {}); S.lists = d.lists; if (!likes()) S.lists.unshift({id: 'likes', name: 'Me gusta', ids: []}); save(); renderAll(); toast('Biblioteca restaurada'); }
+  catch (e) { toast('Ese texto no es una copia válida'); }
+};
+
+// ---------- Archivos propios (IndexedDB) ----------
+let dbp;
+function db() {
+  return dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('vinilo', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('files'); r.result.createObjectStore('lyr'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idb(store, mode, fn) {
+  const d = await db();
+  return new Promise((res, rej) => { const t = d.transaction(store, mode); const q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); });
+}
+const idbGet = (s, k) => idb(s, 'readonly', o => o.get(k));
+const idbPut = (s, k, v) => idb(s, 'readwrite', o => o.put(v, k));
+const idbDel = (s, k) => idb(s, 'readwrite', o => o.delete(k));
+const localIds = () => Object.keys(S.songs).filter(isLocal);
+
+$('files').addEventListener('change', async e => {
+  const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (er) {}
+  let n = 0;
+  for (const f of fs) {
+    const id = 'f:' + uid();
+    const base = f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim();
+    const m = base.match(/^(.+?)\s+-\s+(.+)$/);
+    try { await idbPut('files', id, f); S.songs[id] = {title: m ? m[2] : base, author: m ? m[1] : 'En este iPhone', local: 1}; n++; }
+    catch (er) { toast('No cabe más música en el iPhone'); break; }
+  }
+  save(); renderAll(); toast(n === 1 ? 'Canción guardada en el iPhone' : `${n} canciones guardadas en el iPhone`);
+  openList('files');
+});
+$('importBtn').onclick = () => $('files').click();
+async function deleteLocal(id) {
+  try { await idbDel('files', id); } catch (e) {}
+  delete S.songs[id];
+  S.lists.forEach(l => l.ids = l.ids.filter(x => x !== id));
+  S.recent = S.recent.filter(x => x !== id);
+  const qi = S.queue.indexOf(id);
+  if (qi >= 0) { S.queue.splice(qi, 1); if (qi < S.qi) S.qi--; else if (qi === S.qi) { stopAll(); S.qi = Math.min(S.qi, S.queue.length - 1); } }
+  save(); renderAll(); renderQueue(); toast('Borrada del iPhone');
+}
+
+// ---------- Reproductor ----------
+let P = null, playing = false, ytResolve, mode = 'yt', objUrl = null;
+const au = $('au');
+const ytReady = new Promise(r => ytResolve = r);
+window.onYouTubeIframeAPIReady = () => ytResolve();
+const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+
+function ensurePlayer(id, auto = true) {
+  return ytReady.then(() => new Promise(res => {
+    if (P) return res(false);
+    P = new YT.Player('yt', {videoId: id, playerVars: {playsinline: 1, autoplay: auto ? 1 : 0, rel: 0, modestbranding: 1},
+      events: {onReady: e => { auto && e.target.playVideo(); res(true); }, onStateChange: onState, onError: () => setTimeout(next, 800)}});
+  }));
+}
+function onState(e) {
+  if (mode !== 'yt') return;
+  playing = e.data === YT.PlayerState.PLAYING;
+  if (e.data === YT.PlayerState.ENDED) ended();
+  if (playing) { const d = P.getVideoData && P.getVideoData(); const id = cur(); if (d && d.title && id && (!S.songs[id] || !S.songs[id].title)) { S.songs[id] = {title: d.title, author: d.author || ''}; save(); renderAll(); } }
+  renderNp();
+}
+function ended() {
+  if (S.repeat === 'one') { seekTo(0); doPlay(); } else next(true);
+}
+au.addEventListener('play', () => { playing = true; renderNp(); });
+au.addEventListener('pause', () => { playing = false; renderNp(); });
+au.addEventListener('ended', ended);
+au.addEventListener('error', () => { if (mode === 'au' && au.src) { toast('No se pudo reproducir este archivo'); setTimeout(next, 800); } });
+
+function stopAll() { try { P && P.pauseVideo && P.pauseVideo(); } catch (e) {} au.pause(); }
+const getT = () => mode === 'au' ? au.currentTime : (P && P.getCurrentTime ? P.getCurrentTime() : 0);
+const getD = () => mode === 'au' ? (au.duration || 0) : (P && P.getDuration ? P.getDuration() : 0);
+const seekTo = t => mode === 'au' ? (au.currentTime = t) : (P && P.seekTo && P.seekTo(t, true));
+const doPlay = () => mode === 'au' ? au.play().catch(() => {}) : (P && P.playVideo && P.playVideo());
+const doPause = () => mode === 'au' ? au.pause() : (P && P.pauseVideo && P.pauseVideo());
+
+async function load(i, auto = true) {
+  if (i < 0 || i >= S.queue.length) return;
+  S.qi = i; const id = cur();
+  S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 50);
+  save();
+  $('np').classList.add('has');
+  $('np').classList.toggle('local', isLocal(id));
+  renderNp(); renderQueue(); renderAll(true); media(); loadLyrics(id);
+  if (isLocal(id)) {
+    mode = 'au'; try { P && P.pauseVideo && P.pauseVideo(); } catch (e) {}
+    const blob = await idbGet('files', id).catch(() => null);
+    if (cur() !== id) return;
+    if (!blob) { toast('Este archivo ya no está en el iPhone'); return; }
+    if (objUrl) URL.revokeObjectURL(objUrl);
+    objUrl = URL.createObjectURL(blob); au.src = objUrl;
+    if (auto) au.play().catch(() => {});
+  } else {
+    mode = 'yt'; au.pause();
+    if (!navigator.onLine) toast('Sin conexión: solo suena tu música guardada');
+    const created = await ensurePlayer(id, auto);
+    if (cur() !== id) return;
+    if (!created) auto ? P.loadVideoById(id) : P.cueVideoById(id);
+  }
+}
+function playFrom(ids, i) {
+  ids = ids.slice(); const first = ids[i];
+  if (S.shuffle) { const rest = shuffled(ids.filter((_, k) => k !== i)); S.queue = [first, ...rest]; return load(0); }
+  S.queue = ids; load(i);
+}
+function jump(i) { load(i); }
+function next(auto) {
+  if (S.qi + 1 < S.queue.length) return load(S.qi + 1);
+  if (S.repeat === 'all' && S.queue.length) return load(0);
+  if (auto !== true) toast('No hay más canciones en la cola');
+}
+function prev() {
+  if (getT() > 4) return seekTo(0);
+  if (S.qi > 0) load(S.qi - 1); else seekTo(0);
+}
+function toggle() { if (!cur()) return; if (mode === 'au' && !au.src) return load(S.qi); playing ? doPause() : doPlay(); }
+
+function renderNp() {
+  const id = cur(); if (!id) return;
+  const s = song(id);
+  $('npT').textContent = s.title || 'Sin título'; $('npA').textContent = s.author || '';
+  $('mplay').innerHTML = $('play').innerHTML = playing ? I.pause : I.play;
+  $('mlike').innerHTML = isLiked(id) ? I.heart : I.heartO; $('mlike').classList.toggle('on', isLiked(id));
+  $('flike').textContent = isLiked(id) ? 'Quitar de Me gusta' : 'Me gusta';
+  $('shuf').className = 'ib ' + (S.shuffle ? 'on' : 'dim');
+  $('rep').className = 'ib ' + (S.repeat === 'off' ? 'dim' : 'on') + (S.repeat === 'one' ? ' rep1' : '');
+}
+function renderQueue() {
+  const up = S.queue.slice(S.qi + 1);
+  $('queue').innerHTML = up.length ? up.map((id, k) => songRow(id, S.qi + 1 + k)).join('') : '<p class="mute small">La cola está vacía.</p>';
+}
+bindSongs($('queue'), () => S.queue, () => ({queue: 0}));
+
+$('mplay').onclick = $('play').onclick = toggle;
+$('mnext').onclick = $('next').onclick = () => next();
+$('prev').onclick = prev;
+$('mlike').onclick = $('flike').onclick = () => cur() && toggleLike(cur());
+$('fadd').onclick = () => cur() && addToList(cur());
+$('npMenu').onclick = () => cur() && songMenu(cur());
+$('shuf').onclick = () => {
+  S.shuffle = !S.shuffle;
+  if (S.shuffle) { const rest = shuffled(S.queue.slice(S.qi + 1)); S.queue = [...S.queue.slice(0, S.qi + 1), ...rest]; }
+  save(); renderNp(); renderQueue(); toast(S.shuffle ? 'Aleatorio activado' : 'Aleatorio desactivado');
+};
+$('rep').onclick = () => { S.repeat = {off: 'all', all: 'one', one: 'off'}[S.repeat]; save(); renderNp(); toast({off: 'Repetir desactivado', all: 'Repetir la cola', one: 'Repetir esta canción'}[S.repeat]); };
+$('openNp').onclick = () => { $('np').classList.add('open'); renderQueue(); syncLyrics(true); };
+const closeNp = () => $('np').classList.remove('open');
+$('close').onclick = closeNp;
+
+let seeking = false;
+$('seek').addEventListener('input', () => { seeking = true; $('tc').textContent = fmt($('seek').value / 1000 * getD()); });
+$('seek').addEventListener('change', () => { seekTo($('seek').value / 1000 * getD()); seeking = false; });
+setInterval(() => {
+  if (!cur()) return;
+  const t = getT() || 0, d = getD() || 0, f = d ? t / d : 0;
+  $('mprog').firstElementChild.style.width = (f * 100) + '%';
+  if (!seeking) { $('seek').value = Math.round(f * 1000); $('tc').textContent = fmt(t); }
+  $('td').textContent = fmt(d);
+  syncLyrics();
+  if (mode === 'au' && 'mediaSession' in navigator && d && navigator.mediaSession.setPositionState) { try { navigator.mediaSession.setPositionState({duration: d, position: Math.min(t, d), playbackRate: 1}); } catch (e) {} }
+}, 400);
+
+function media() {
+  if (!('mediaSession' in navigator)) return;
+  const id = cur(), s = song(id);
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({title: s.title, artist: s.author, artwork: isLocal(id) ? [{src: 'icon-512.png', sizes: '512x512', type: 'image/png'}] : [{src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg'}]});
+    navigator.mediaSession.setActionHandler('nexttrack', () => next());
+    navigator.mediaSession.setActionHandler('previoustrack', prev);
+    navigator.mediaSession.setActionHandler('play', doPlay);
+    navigator.mediaSession.setActionHandler('pause', doPause);
+    navigator.mediaSession.setActionHandler('seekto', d => seekTo(d.seekTime));
+  } catch (e) {}
+}
+
+// ---------- Letras (LRCLIB) ----------
+let lyr = null; // {synced:[{t,l}], plain}
+function cleanTitle(id) {
+  const s = song(id);
+  let t = (s.title || '').replace(/\[[^\]]*\]|\([^)]*\)|【[^】]*】/g, ' ')
+    .replace(/\b(official|oficial|music|video|vídeo|videoclip|audio|lyrics?|letra|visualizer|hd|4k|remastered|remaster)\b/gi, ' ')
+    .replace(/\s*\|.*$/, '').replace(/\s+/g, ' ').trim();
+  let a = (s.author || '').replace(/\s*-\s*topic$/i, '').replace(/vevo$/i, '').replace(/official/i, '').trim();
+  const m = t.match(/^(.+?)\s+[-–—]\s+(.+)$/); if (m) { a = m[1].trim(); t = m[2].trim(); }
+  t = t.replace(/\s+(ft|feat)\.?\s.*$/i, '').trim();
+  return {t, a};
+}
+function parseLrc(txt) {
+  const out = [];
+  txt.split('\n').forEach(line => {
+    const tags = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]; const l = line.replace(/\[[^\]]*\]/g, '').trim();
+    tags.forEach(m => out.push({t: +m[1] * 60 + +m[2], l}));
+  });
+  return out.sort((x, y) => x.t - y.t);
+}
+async function loadLyrics(id, query) {
+  lyr = null; $('lyr').innerHTML = '<p class="mute small">Buscando la letra…</p>'; $('lyrSrc').textContent = '';
+  let hit = null;
+  if (!query) { try { hit = await idbGet('lyr', id); } catch (e) {} }
+  if (!hit) {
+    const {t, a} = cleanTitle(id);
+    const urls = query ? [`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`]
+      : [`https://lrclib.net/api/search?track_name=${encodeURIComponent(t)}&artist_name=${encodeURIComponent(a)}`, `https://lrclib.net/api/search?q=${encodeURIComponent((a + ' ' + t).trim())}`, `https://lrclib.net/api/search?q=${encodeURIComponent(t)}`];
+    for (const u of urls) {
+      try {
+        const r = await fetch(u); if (!r.ok) continue; const j = await r.json();
+        hit = j.find(x => x.syncedLyrics) || j.find(x => x.plainLyrics || x.instrumental);
+        if (hit) { hit = {synced: hit.syncedLyrics || '', plain: hit.plainLyrics || '', instrumental: !!hit.instrumental, name: hit.trackName, artist: hit.artistName}; break; }
+      } catch (e) { if (!navigator.onLine) break; }
+    }
+    if (hit) idbPut('lyr', id, hit).catch(() => {});
+  }
+  if (cur() !== id) return;
+  if (!hit) { $('lyr').innerHTML = `<p class="mute small">${navigator.onLine ? 'No he encontrado la letra de esta canción.' : 'Sin conexión. Las letras que ya hayas abierto se guardan para verlas sin internet.'}</p>`; return; }
+  if (hit.instrumental) { $('lyr').innerHTML = '<p class="mute">Instrumental</p>'; return; }
+  lyr = {synced: hit.synced ? parseLrc(hit.synced) : null, plain: hit.plain};
+  $('lyrSrc').textContent = `${hit.artist || ''} · ${hit.name || ''}`;
+  if (lyr.synced && lyr.synced.length) $('lyr').innerHTML = lyr.synced.map((x, i) => `<p data-i="${i}">${esc(x.l) || '♪'}</p>`).join('');
+  else $('lyr').innerHTML = esc(lyr.plain).split('\n').map(l => `<p class="pl">${l || '&nbsp;'}</p>`).join('');
+  lastLine = -1; syncLyrics(true);
+}
+let lastLine = -1;
+function syncLyrics(force) {
+  if (!lyr || !lyr.synced || !$('np').classList.contains('open')) return;
+  const t = getT() + 0.3; let i = -1;
+  for (let k = 0; k < lyr.synced.length; k++) { if (lyr.synced[k].t <= t) i = k; else break; }
+  if (i === lastLine && !force) return;
+  const box = $('lyr'), old = box.querySelector('.on'); old && old.classList.remove('on');
+  lastLine = i; const el = box.querySelector(`[data-i="${i}"]`);
+  if (el) { el.classList.add('on'); box.scrollTo({top: el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2, behavior: force ? 'auto' : 'smooth'}); }
+}
+$('lyr').addEventListener('click', e => { const p = e.target.closest('[data-i]'); if (p && lyr && lyr.synced) { seekTo(lyr.synced[+p.dataset.i].t); doPlay(); } });
+$('lyrFix').onclick = () => { const id = cur(); if (!id) return; const {t, a} = cleanTitle(id); ask('Buscar otra letra', 'Artista y canción', q => loadLyrics(id, q), (a + ' ' + t).trim()); };
+
+function renderAll(keepNp) { renderHome(); renderList(); if (results.length) { const keep = $('sres').querySelector('.note'); renderResults(keep ? keep.outerHTML : ''); const s = $('saveImp'); if (s) s.onclick = e => { e.preventDefault(); ask('Guardar lista', 'Nombre', n => { S.lists.push({id: uid(), name: n, ids: results.slice()}); save(); renderAll(); toast('Lista guardada'); }, 'Lista de YouTube'); }; } if (!keepNp) { renderNp(); if ($('np').classList.contains('open')) renderQueue(); } }
+
+// Retomar donde lo dejaste (sin reproducir hasta que toques)
+renderHome();
+if (cur()) load(S.qi, false);
+
+addEventListener('offline', () => toast('Sin conexión: tu música guardada sigue sonando'));
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
